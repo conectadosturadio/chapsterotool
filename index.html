@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stereo Tool Web Master</title>
+
+<style>
+body{
+    background:#0e0e0e;
+    color:white;
+    font-family:Arial, sans-serif;
+    text-align:center;
+    padding:40px;
+}
+h1{
+    color:#ff2d55;
+}
+audio{
+    margin-top:30px;
+    width:80%;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎧 Stereo Master Balada Pro</h1>
+<p>Sube tu MP3 al mismo repositorio y reemplaza el nombre abajo.</p>
+
+<audio id="player" controls>
+    <source src="tu_cancion.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const audio = document.getElementById("player");
+const context = new (window.AudioContext || window.webkitAudioContext)();
+const source = context.createMediaElementSource(audio);
+
+const compressor = context.createDynamicsCompressor();
+compressor.threshold.setValueAtTime(-18, context.currentTime);
+compressor.knee.setValueAtTime(20, context.currentTime);
+compressor.ratio.setValueAtTime(3.5, context.currentTime);
+compressor.attack.setValueAtTime(0.003, context.currentTime);
+compressor.release.setValueAtTime(0.25, context.currentTime);
+
+const bassEQ = context.createBiquadFilter();
+bassEQ.type = "lowshelf";
+bassEQ.frequency.value = 120;
+bassEQ.gain.value = 3;
+
+const presenceEQ = context.createBiquadFilter();
+presenceEQ.type = "peaking";
+presenceEQ.frequency.value = 3500;
+presenceEQ.Q.value = 1;
+presenceEQ.gain.value = 2;
+
+const airEQ = context.createBiquadFilter();
+airEQ.type = "highshelf";
+airEQ.frequency.value = 10000;
+airEQ.gain.value = 2;
+
+source.connect(bassEQ);
+bassEQ.connect(presenceEQ);
+presenceEQ.connect(airEQ);
+airEQ.connect(compressor);
+compressor.connect(context.destination);
+
+audio.onplay = () => {
+    context.resume();
+};
+</script>
+
+</body>
+</html>
